@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "aba",
+    "bcb",
+    "aba"
+  ],
+  "key": {
+    "a": {
+      "item": "the_deep_forest:deepwood_sign"
+    },
+    "b": {
+      "item": "minecraft:emerald"
+    },
+    "c": {
+      "item": "the_deep_forest:deepwood_log"
+    }
+  },
+  "result": {
+    "item": "the_deep_forest:portal_sign"
+  }
+}

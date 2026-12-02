@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smelting",
+  "category": "blocks",
+  "experience": 0.3,
+  "cookingtime": 200,
+  "ingredient": {
+    "item": "the_deep_forest:compressed_xylem"
+  },
+  "result": "the_deep_forest:burnt_compressed_xylem"
+}

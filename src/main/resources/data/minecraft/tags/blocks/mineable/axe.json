@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "the_deep_forest:deepwood_wall_sign",
+    "the_deep_forest:portal_sign",
+    "the_deep_forest:compressed_xylem",
+    "the_deep_forest:deepwood_planks",
+    "the_deep_forest:deepwood_sign",
+    "the_deep_forest:deepwood_log"
+  ]
+}

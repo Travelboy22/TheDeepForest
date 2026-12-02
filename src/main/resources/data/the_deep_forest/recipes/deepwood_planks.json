@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "group": "planks",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "the_deep_forest:deepwood_log"
+    }
+  ],
+  "result": {
+    "item": "the_deep_forest:deepwood_planks",
+    "count": 4
+  }
+}

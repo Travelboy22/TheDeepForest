@@ -1,0 +1,6 @@
+{
+  "type": "forge:add_features",
+  "biomes": "the_deep_forest:the_deep_forest",
+  "features": "the_deep_forest:deepwood_tree",
+  "step": "vegetal_decoration"
+}

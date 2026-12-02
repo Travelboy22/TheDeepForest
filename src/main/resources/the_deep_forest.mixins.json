@@ -1,0 +1,16 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "net.travelboy.thedeepforest.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "the_deep_forest.refmap.json",
+  "mixins": [
+    "WorldDimensionsMixin",
+    "DisplayAccessor",
+    "TextDisplayAccessor",
+    "BlockEntityTypeAccessor"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

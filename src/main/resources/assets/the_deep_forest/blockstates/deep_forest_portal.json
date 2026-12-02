@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "the_deep_forest:block/deep_forest_portal"
+    },
+    "axis=z": {
+      "model": "the_deep_forest:block/deep_forest_portal",
+      "y": 90
+    }
+  }
+}
