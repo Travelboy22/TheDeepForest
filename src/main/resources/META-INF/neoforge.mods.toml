@@ -6,7 +6,7 @@ license="MIT"
 modId="the_deep_forest"
 version="1.0.0"
 displayName="The Deep Forest"
-authors="Travelboy"
+authors="Travelboy22"
 
 [[mixins]]
 config="the_deep_forest.mixins.json"

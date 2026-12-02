@@ -2,7 +2,7 @@
 
 A dark, ancient forest dimension reached through portals of burnt compressed xylem, at 1:64 scale to the Overworld.
 
-This repository is the **Minecraft 1.21.1 / NeoForge** version. The Forge 1.20.1 version lives in its own repository (`the-deep-forest-forge-1.20.1`).
+This is the **Minecraft 1.21.1 / NeoForge** version, on the `1.21.1` branch. The Forge 1.20.1 version is on the [`1.20.1` branch](../../tree/1.20.1).
 
 ## Features
 
