@@ -6,7 +6,7 @@ license="MIT"
 modId="the_deep_forest"
 version="1.0.0"
 displayName="The Deep Forest"
-authors="Travelboy"
+authors="Travelboy22"
 
 [[dependencies.the_deep_forest]]
     modId="forge"
