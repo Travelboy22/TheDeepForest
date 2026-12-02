@@ -1,0 +1,26 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="MIT"
+
+[[mods]]
+modId="the_deep_forest"
+version="1.0.0"
+displayName="The Deep Forest"
+authors="Travelboy"
+
+[[mixins]]
+config="the_deep_forest.mixins.json"
+
+[[dependencies.the_deep_forest]]
+modId="neoforge"
+type="required"
+versionRange="[21.1.0,)"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.the_deep_forest]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1]"
+ordering="AFTER"
+side="BOTH"

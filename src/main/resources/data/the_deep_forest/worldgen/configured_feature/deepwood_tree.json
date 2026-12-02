@@ -1,0 +1,242 @@
+{
+  "type": "minecraft:random_selector",
+  "config": {
+    "features": [
+      {
+        "feature": {
+          "feature": {
+            "type": "minecraft:tree",
+            "config": {
+              "dirt_provider": {
+                "type": "minecraft:simple_state_provider",
+                "state": {
+                  "Name": "minecraft:dirt"
+                }
+              },
+              "foliage_provider": {
+                "type": "minecraft:simple_state_provider",
+                "state": {
+                  "Name": "the_deep_forest:deepwood_leaves"
+                }
+              },
+              "trunk_provider": {
+                "type": "minecraft:simple_state_provider",
+                "state": {
+                  "Name": "the_deep_forest:deepwood_log"
+                }
+              },
+              "ignore_vines": true,
+              "foliage_placer": {
+                "type": "minecraft:blob_foliage_placer",
+                "radius": {
+                  "type": "minecraft:uniform",
+                  "min_inclusive": 2,
+                  "max_inclusive": 3
+                },
+                "offset": 0,
+                "height": 4
+              },
+              "trunk_placer": {
+                "type": "minecraft:straight_trunk_placer",
+                "base_height": 7,
+                "height_rand_a": 2,
+                "height_rand_b": 0
+              },
+              "minimum_size": {
+                "type": "minecraft:two_layers_feature_size",
+                "limit": 1,
+                "lower_size": 0,
+                "upper_size": 1
+              },
+              "decorators": [
+                {
+                  "type": "the_deep_forest:trim_loose_leaves"
+                },
+                {
+                  "type": "the_deep_forest:deep_roots"
+                }
+              ],
+              "force_dirt": false
+            }
+          },
+          "placement": []
+        },
+        "chance": 0.3
+      },
+      {
+        "feature": {
+          "feature": {
+            "type": "minecraft:tree",
+            "config": {
+              "dirt_provider": {
+                "type": "minecraft:simple_state_provider",
+                "state": {
+                  "Name": "minecraft:dirt"
+                }
+              },
+              "foliage_provider": {
+                "type": "minecraft:simple_state_provider",
+                "state": {
+                  "Name": "the_deep_forest:deepwood_leaves"
+                }
+              },
+              "trunk_provider": {
+                "type": "minecraft:simple_state_provider",
+                "state": {
+                  "Name": "the_deep_forest:deepwood_log"
+                }
+              },
+              "ignore_vines": true,
+              "foliage_placer": {
+                "type": "minecraft:random_spread_foliage_placer",
+                "radius": 3,
+                "offset": 0,
+                "foliage_height": 3,
+                "leaf_placement_attempts": 70
+              },
+              "trunk_placer": {
+                "type": "minecraft:straight_trunk_placer",
+                "base_height": 6,
+                "height_rand_a": 3,
+                "height_rand_b": 0
+              },
+              "minimum_size": {
+                "type": "minecraft:two_layers_feature_size",
+                "limit": 1,
+                "lower_size": 0,
+                "upper_size": 1
+              },
+              "decorators": [
+                {
+                  "type": "the_deep_forest:trim_loose_leaves"
+                },
+                {
+                  "type": "the_deep_forest:deep_roots"
+                }
+              ],
+              "force_dirt": false
+            }
+          },
+          "placement": []
+        },
+        "chance": 0.43
+      },
+      {
+        "feature": {
+          "feature": {
+            "type": "minecraft:tree",
+            "config": {
+              "dirt_provider": {
+                "type": "minecraft:simple_state_provider",
+                "state": {
+                  "Name": "minecraft:dirt"
+                }
+              },
+              "foliage_provider": {
+                "type": "minecraft:simple_state_provider",
+                "state": {
+                  "Name": "the_deep_forest:deepwood_leaves"
+                }
+              },
+              "trunk_provider": {
+                "type": "minecraft:simple_state_provider",
+                "state": {
+                  "Name": "the_deep_forest:deepwood_log"
+                }
+              },
+              "ignore_vines": true,
+              "foliage_placer": {
+                "type": "minecraft:fancy_foliage_placer",
+                "radius": 2,
+                "offset": 1,
+                "height": 4
+              },
+              "trunk_placer": {
+                "type": "minecraft:straight_trunk_placer",
+                "base_height": 8,
+                "height_rand_a": 2,
+                "height_rand_b": 0
+              },
+              "minimum_size": {
+                "type": "minecraft:two_layers_feature_size",
+                "limit": 1,
+                "lower_size": 0,
+                "upper_size": 1
+              },
+              "decorators": [
+                {
+                  "type": "the_deep_forest:trim_loose_leaves"
+                },
+                {
+                  "type": "the_deep_forest:deep_roots"
+                }
+              ],
+              "force_dirt": false
+            }
+          },
+          "placement": []
+        },
+        "chance": 0.5
+      }
+    ],
+    "default": {
+      "feature": {
+        "type": "minecraft:tree",
+        "config": {
+          "dirt_provider": {
+            "type": "minecraft:simple_state_provider",
+            "state": {
+              "Name": "minecraft:dirt"
+            }
+          },
+          "foliage_provider": {
+            "type": "minecraft:simple_state_provider",
+            "state": {
+              "Name": "the_deep_forest:deepwood_leaves"
+            }
+          },
+          "trunk_provider": {
+            "type": "minecraft:simple_state_provider",
+            "state": {
+              "Name": "the_deep_forest:deepwood_log"
+            }
+          },
+          "ignore_vines": true,
+          "foliage_placer": {
+            "type": "minecraft:random_spread_foliage_placer",
+            "radius": 4,
+            "offset": 0,
+            "foliage_height": {
+              "type": "minecraft:uniform",
+              "min_inclusive": 3,
+              "max_inclusive": 4
+            },
+            "leaf_placement_attempts": 110
+          },
+          "trunk_placer": {
+            "type": "minecraft:straight_trunk_placer",
+            "base_height": 7,
+            "height_rand_a": 2,
+            "height_rand_b": 0
+          },
+          "minimum_size": {
+            "type": "minecraft:two_layers_feature_size",
+            "limit": 1,
+            "lower_size": 0,
+            "upper_size": 2
+          },
+          "decorators": [
+            {
+              "type": "the_deep_forest:trim_loose_leaves"
+            },
+            {
+              "type": "the_deep_forest:deep_roots"
+            }
+          ],
+          "force_dirt": false
+        }
+      },
+      "placement": []
+    }
+  }
+}

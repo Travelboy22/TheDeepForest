@@ -1,0 +1,77 @@
+{
+  "textures": {
+    "particle": "the_deep_forest:block/corrupting_obsidian_3",
+    "all": "the_deep_forest:block/corrupting_obsidian_3"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        2.0
+      ],
+      "to": [
+        16,
+        16,
+        14.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            2.0,
+            0,
+            14.0,
+            16
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            2.0,
+            0,
+            14.0,
+            16
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            0,
+            2.0,
+            16,
+            14.0
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            0,
+            2.0,
+            16,
+            14.0
+          ],
+          "texture": "#all"
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:translucent"
+}

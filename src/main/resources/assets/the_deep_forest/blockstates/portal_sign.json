@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "the_deep_forest:block/portal_sign" },
+    "facing=east": { "model": "the_deep_forest:block/portal_sign", "y": 90 },
+    "facing=south": { "model": "the_deep_forest:block/portal_sign", "y": 180 },
+    "facing=west": { "model": "the_deep_forest:block/portal_sign", "y": 270 }
+  }
+}

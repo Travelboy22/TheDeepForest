@@ -1,0 +1,8 @@
+{
+  "parent": "block/cube_all",
+  "textures": {
+    "all": "the_deep_forest:block/corrupting_obsidian_0",
+    "particle": "the_deep_forest:block/corrupting_obsidian_0"
+  },
+  "render_type": "minecraft:translucent"
+}

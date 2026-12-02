@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "net.travelboy.thedeepforest.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "WorldDimensionsMixin",
+    "RegistryDataLoaderMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
