@@ -1,21 +1,21 @@
 # Gradle
-.gradle/
-build/
-out/
+/.gradle/
+/build/
+/out/
 
 # Dev runs (game, server, worlds, logs; also eula.txt)
-run/
-run-server/
-runs/
+/run/
+/run-server/
+/runs/
 *.log
 
 # IDEs
-.idea/
+/.idea/
 *.iml
 *.ipr
 *.iws
-.vscode/
-bin/
+/.vscode/
+/bin/
 .classpath
 .project
 .settings/
