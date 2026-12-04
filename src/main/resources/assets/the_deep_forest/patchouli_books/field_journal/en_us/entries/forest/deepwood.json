@@ -1,0 +1,21 @@
+{
+  "name": "Deepwood",
+  "icon": "the_deep_forest:deepwood_log",
+  "category": "the_deep_forest:forest",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(item)Deepwood$() is a dark, almost black wood that only grows here. Its leaves sometimes drop saplings you can plant anywhere."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "the_deep_forest:deepwood_planks"
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "the_deep_forest:deepwood_sign"
+    }
+  ],
+  "advancement": "the_deep_forest:guide/enter"
+}

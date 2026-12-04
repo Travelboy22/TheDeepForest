@@ -1,0 +1,21 @@
+{
+  "name": "Portal Signs",
+  "icon": "the_deep_forest:portal_sign",
+  "category": "the_deep_forest:travel",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Place a $(item)Portal Sign$() on the top block of a lit portal. It shows the portal's name, where it leads and which portal it connects to, so you can read it at a glance."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "the_deep_forest:portal_sign"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Right-click the sign to name the portal, choose whether it leads to the Overworld or the Nether, or link it to one particular portal on the other side.$(br2)Links only work one way, and anyone can use a Portal Sign."
+    }
+  ],
+  "advancement": "the_deep_forest:guide/enter"
+}

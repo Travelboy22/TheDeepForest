@@ -1,0 +1,13 @@
+{
+  "name": "Two-Sided Portals",
+  "icon": "minecraft:netherrack",
+  "category": "the_deep_forest:travel",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "A Deep Forest portal can lead to the Overworld from one side and the Nether from the other.$(br2)Give it a Portal Sign, set it to the Overworld and travel through once, then set it to the Nether and travel again. From then on the sign side leads to the Overworld and the back to the Nether."
+    }
+  ],
+  "advancement": "the_deep_forest:guide/portal_sign"
+}

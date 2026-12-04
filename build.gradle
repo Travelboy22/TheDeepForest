@@ -24,3 +24,15 @@ neoForge {
 }
 
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+// Patchouli: the guide book. A required dependency (not bundled), so the CurseForge app installs it.
+repositories {
+    maven {
+        name = 'BlameJared'
+        url = 'https://maven.blamejared.com/'
+        content { includeGroup 'vazkii.patchouli' }
+    }
+}
+dependencies {
+    implementation "vazkii.patchouli:Patchouli:1.21.1-93-NEOFORGE"
+}

@@ -33,6 +33,7 @@ public class TheDeepForestMod {
 		NeoForge.EVENT_BUS.register(this);
 		TheDeepForestModBlocks.REGISTRY.register(modEventBus);
 		TheDeepForestModItems.REGISTRY.register(modEventBus);
+		net.travelboy.thedeepforest.guide.GuideBookRecipe.register(modEventBus);
 		TheDeepForestModTabs.REGISTRY.register(modEventBus);
 	}
 

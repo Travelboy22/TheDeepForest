@@ -1,0 +1,17 @@
+{
+  "name": "Distances",
+  "icon": "minecraft:compass",
+  "category": "the_deep_forest:travel",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "One block in the Deep Forest equals 64 blocks in the Overworld and 8 in the Nether. Only horizontal distance changes; height stays the same.$(br2)A short walk here can take you thousands of blocks across the Overworld."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Portals in the Overworld and the Nether always lead here. Portals in the Deep Forest lead to the Overworld or the Nether, which you choose with a $(l:the_deep_forest:travel/signs)Portal Sign$(/l).$(br2)Portals remember where they connect, so walking back usually returns you to where you started."
+    }
+  ],
+  "advancement": "the_deep_forest:guide/enter"
+}
