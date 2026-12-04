@@ -276,6 +276,7 @@ public final class PortalSignNetwork {
 		}
 		registry.setDirty();
 		PortalSignLabels.refreshForPortal(level, bottom); // name / split-side labels may have changed
+		PortalSignLabels.refreshDependents(level.getServer(), DeepForestPortalBlock.dimId(level), bottom); // signs that show this portal's name
 		// refresh the screen for this player and anyone else nearby who has the same sign open
 		// (refresh packets are ignored by clients that don't have this portal's screen open)
 		for (ServerPlayer other : level.players())

@@ -17,6 +17,11 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.core.Direction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.Level;
+import java.util.ArrayList;
+import java.util.List;
 
 import net.travelboy.thedeepforest.mixin.TextDisplayAccessor;
 import net.travelboy.thedeepforest.mixin.DisplayAccessor;
@@ -29,7 +34,8 @@ import org.joml.Quaternionf;
 /**
  * Floating text on a portal, made from vanilla text display entities (tagged so we can find them again):
  * <ul>
- * <li>On the Portal Sign: the portal's name.</li>
+ * <li>On the Portal Sign: the portal's name, where it leads and which portal it connects to, so players can read a
+ * portal at a glance without opening the sign.</li>
  * <li>On the top portal block, only when the portal has split sides: "→ Overworld" on the sign side, "→ Nether" on the back.</li>
  * </ul>
  * Everything is rebuilt by {@link #refreshForPortal} whenever the name, the sign or the travel partners change.
@@ -62,7 +68,7 @@ public final class PortalSignLabels {
 		int count(String tag) {
 			if (!isPortal || signDir == null)
 				return 0;
-			return tag.equals(TAG) ? (name != null ? 1 : 0) : (split ? 2 : 0);
+			return tag.equals(TAG) ? 1 : (split ? 2 : 0); // the sign always shows the portal's details
 		}
 	}
 
@@ -88,13 +94,98 @@ public final class PortalSignLabels {
 		Expected e = expected(level, portalBottom);
 		if (!e.isPortal() || e.signDir() == null)
 			return;
-		if (e.name() != null)
-			spawnSignLabel(level, topFrame.relative(e.signDir()), e.signDir(), e.name());
+		Optional<PortalRegistry.Entry> entry = PortalRegistry.get(level.getServer()).find(DeepForestPortalBlock.dimId(level), portalBottom);
+		List<Component> lines = signLines(level, entry.orElse(null), e.split());
+		spawnSignLabel(level, topFrame.relative(e.signDir()), e.signDir(), lines);
 		if (e.split()) { // on the top portal block: sign side → Overworld, back side → Nether
 			BlockPos portalTop = portalBottom.above();
 			spawnSideLabel(level, portalTop, e.signDir(), Component.literal("→ Overworld").withStyle(ChatFormatting.AQUA));
 			spawnSideLabel(level, portalTop, e.signDir().getOpposite(), Component.literal("→ Nether").withStyle(ChatFormatting.RED));
 		}
+	}
+
+	/**
+	 * Other portals show this portal's name as their destination, so when it changes (or this portal disappears)
+	 * their signs need rebuilding too. Only portals in loaded chunks are touched; the rest catch up via
+	 * {@link #refreshIfStale} or the next change.
+	 */
+	public static void refreshDependents(net.minecraft.server.MinecraftServer server, String dim, BlockPos pos) {
+		for (PortalRegistry.Entry other : PortalRegistry.get(server).pointingAt(dim, pos)) {
+			ServerLevel otherLevel = server.getLevel(DeepForestPortalBlock.levelKey(other.dim));
+			if (otherLevel != null && otherLevel.isLoaded(other.pos))
+				refreshForPortal(otherLevel, other.pos);
+		}
+	}
+
+	// ------------------------------------------------------------------ what the sign says
+
+	private static final int MAX_NAME_CHARS = 30, MAX_TARGET_CHARS = 16;
+
+	/**
+	 * The text on the sign: the portal's name, then for each way through it the destination dimension and the portal
+	 * it will arrive at (the linked portal, the remembered travel partner, or "nearest portal" before the first trip).
+	 * Mirrors the order DeepForestPortalBlock#getPortalDestination uses: link, then partner, then nearest/new.
+	 */
+	private static List<Component> signLines(ServerLevel level, PortalRegistry.Entry e, boolean split) {
+		List<Component> out = new ArrayList<>();
+		if (e != null && e.name != null && !e.name.isBlank())
+			out.add(Component.literal(clip(e.name, MAX_NAME_CHARS)).withStyle(ChatFormatting.GREEN));
+		else
+			out.add(Component.literal("Unnamed portal").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+		if (e == null) {
+			out.add(dimLine("", DeepForestPortalBlock.normalDestination(level, new PortalRegistry.Entry(DeepForestPortalBlock.dimId(level), BlockPos.ZERO, "", false, Optional.empty(), Optional.empty(), java.util.Map.of()))));
+			out.add(Component.literal("nearest portal").withStyle(ChatFormatting.GRAY));
+			return out;
+		}
+		if (split) { // sign side to the Overworld, back to the Nether
+			out.add(dimLine("Front ", Level.OVERWORLD));
+			out.add(targetLine(level, e, Level.OVERWORLD.location().toString(), true));
+			out.add(dimLine("Back ", Level.NETHER));
+			out.add(targetLine(level, e, Level.NETHER.location().toString(), true));
+			return out;
+		}
+		ResourceKey<Level> dest = e.hasLink() ? DeepForestPortalBlock.levelKey(e.linkDim.get()) : DeepForestPortalBlock.normalDestination(level, e);
+		out.add(dimLine("", dest));
+		out.add(targetLine(level, e, dest.location().toString(), false));
+		return out;
+	}
+
+	private static Component dimLine(String prefix, ResourceKey<Level> dim) {
+		String name;
+		ChatFormatting color;
+		if (dim == Level.NETHER) {
+			name = "Nether";
+			color = ChatFormatting.RED;
+		} else if (dim == DeepForestPortalBlock.DEEP_FOREST) {
+			name = "Deep Forest";
+			color = ChatFormatting.DARK_AQUA;
+		} else {
+			name = "Overworld";
+			color = ChatFormatting.AQUA;
+		}
+		return Component.literal(prefix + "\u2192 " + name).withStyle(color);
+	}
+
+	/** Where travelling through this side ends up: "Linked: ...", the partner's name or coordinates, or "nearest portal". */
+	private static Component targetLine(ServerLevel level, PortalRegistry.Entry e, String destDim, boolean split) {
+		if (e.hasLink() && (!split || e.linkDim.get().equals(destDim)))
+			return Component.literal("Linked: ").withStyle(ChatFormatting.YELLOW).append(describe(level, e.linkDim.get(), e.linkPos.get()));
+		Optional<BlockPos> pair = e.pairIn(destDim);
+		if (pair.isPresent())
+			return describe(level, destDim, pair.get());
+		return Component.literal("nearest portal").withStyle(ChatFormatting.GRAY);
+	}
+
+	/** A portal's name, or its coordinates if it has none. */
+	private static Component describe(ServerLevel level, String dim, BlockPos pos) {
+		Optional<PortalRegistry.Entry> other = PortalRegistry.get(level.getServer()).find(dim, pos);
+		if (other.isPresent() && other.get().name != null && !other.get().name.isBlank())
+			return Component.literal(clip(other.get().name, MAX_TARGET_CHARS)).withStyle(ChatFormatting.WHITE);
+		return Component.literal("at " + pos.getX() + ", " + pos.getZ()).withStyle(ChatFormatting.WHITE);
+	}
+
+	private static String clip(String s, int max) {
+		return s.length() <= max ? s : s.substring(0, max - 1) + "\u2026";
 	}
 
 	/** Only rebuild when the labels present don't match what should be there (avoids respawning entities on every sign click). */
@@ -174,17 +265,29 @@ public final class PortalSignLabels {
 
 	// ------------------------------------------------------------------ spawning
 
-	private static void spawnSignLabel(ServerLevel level, BlockPos signPos, Direction facing, String name) {
+	/** Text scale on the plaque: one line is 10 font pixels = 0.25 blocks at scale 1. */
+	private static final float SIGN_SCALE = 0.33F;
+	/** The plaque is 14 pixels (0.875 blocks) wide; leave a small margin. In unscaled font pixels. */
+	private static final int SIGN_LINE_WIDTH = 96;
+
+	private static void spawnSignLabel(ServerLevel level, BlockPos signPos, Direction facing, List<Component> lines) {
 		// lie flat on the plaque: its front face is 0.375 blocks behind the block's center (toward the frame),
 		// so sit a hair in front of that to avoid flickering
 		Direction back = facing.getOpposite();
 		double x = signPos.getX() + 0.5 + back.getStepX() * 0.365;
 		double z = signPos.getZ() + 0.5 + back.getStepZ() * 0.365;
-		// text grows upward from its anchor; long names wrap to ~11 characters per line, so lower the anchor a bit
-		// per line to keep the block of text centred on the plaque
-		int lines = Math.max(1, Math.min(3, (name.length() + 10) / 11));
-		double y = signPos.getY() + 0.5 - lines * 0.0625;
-		spawn(level, x, y, z, facing, Component.literal(name).withStyle(ChatFormatting.GREEN), TAG);
+		MutableComponent text = Component.empty();
+		for (int i = 0; i < lines.size(); i++) {
+			if (i > 0)
+				text.append("\n");
+			text.append(lines.get(i));
+		}
+		// text grows upward from its anchor, so lower the anchor by half the text's height to centre it on the plaque
+		// (the plaque spans y 0.25 to 0.75 of the block); a long name may wrap onto a second line
+		int rows = lines.size() + (lines.get(0).getString().length() > 16 ? 1 : 0);
+		double lineHeight = 0.25 * SIGN_SCALE;
+		double y = signPos.getY() + 0.5 - rows * lineHeight / 2;
+		spawn(level, x, y, z, facing, text, TAG, SIGN_SCALE, SIGN_LINE_WIDTH);
 	}
 
 	/**
@@ -194,10 +297,10 @@ public final class PortalSignLabels {
 	private static void spawnSideLabel(ServerLevel level, BlockPos portalTop, Direction face, Component text) {
 		double x = portalTop.getX() + 0.5 + face.getStepX() * 0.45;
 		double z = portalTop.getZ() + 0.5 + face.getStepZ() * 0.45;
-		spawn(level, x, portalTop.getY() + 0.68, z, face, text, BACK_TAG);
+		spawn(level, x, portalTop.getY() + 0.68, z, face, text, BACK_TAG, 0.5F, 70);
 	}
 
-	private static void spawn(ServerLevel level, double x, double y, double z, Direction facing, Component text, String tag) {
+	private static void spawn(ServerLevel level, double x, double y, double z, Direction facing, Component text, String tag, float scale, int lineWidth) {
 		try {
 			Display.TextDisplay label = new Display.TextDisplay(EntityType.TEXT_DISPLAY, level);
 			label.setPos(x, y, z);
@@ -205,11 +308,11 @@ public final class PortalSignLabels {
 			TextDisplayAccessor textDisplay = (TextDisplayAccessor) label;
 			DisplayAccessor display = (DisplayAccessor) label;
 			textDisplay.the_deep_forest$setText(text);
-			textDisplay.the_deep_forest$setLineWidth(70); // plaque width at half scale
+			textDisplay.the_deep_forest$setLineWidth(lineWidth);
 			textDisplay.the_deep_forest$setBackgroundColor(0x00000000);
 			textDisplay.the_deep_forest$setFlags((byte) 1); // drop shadow
 			display.the_deep_forest$setBillboardConstraints(Display.BillboardConstraints.FIXED);
-			display.the_deep_forest$setTransformation(new Transformation(new Vector3f(), new Quaternionf(), new Vector3f(0.5F, 0.5F, 0.5F), new Quaternionf()));
+			display.the_deep_forest$setTransformation(new Transformation(new Vector3f(), new Quaternionf(), new Vector3f(scale, scale, scale), new Quaternionf()));
 			display.the_deep_forest$setViewRange(0.4F); // visible from ~25 blocks
 			label.addTag(tag);
 			level.addFreshEntity(label);

@@ -147,6 +147,15 @@ public class PortalRegistry extends SavedData {
 		return out;
 	}
 
+	/** Portals that travel to the given portal: it's their travel partner or their linked portal. */
+	public List<Entry> pointingAt(String dim, BlockPos pos) {
+		List<Entry> out = new ArrayList<>();
+		for (Entry e : entries.values())
+			if (e.isPairedWith(dim, pos) || (e.hasLink() && e.linkDim.get().equals(dim) && e.linkPos.get().equals(pos)))
+				out.add(e);
+		return out;
+	}
+
 	/** Portals whose travel partner is the given portal. */
 	public List<Entry> pairedWith(String dim, BlockPos pos) {
 		List<Entry> out = new ArrayList<>();
