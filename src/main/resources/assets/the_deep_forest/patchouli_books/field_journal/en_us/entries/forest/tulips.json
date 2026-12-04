@@ -1,0 +1,17 @@
+{
+  "name": "Black Tulips",
+  "icon": "the_deep_forest:black_tulip",
+  "category": "the_deep_forest:forest",
+  "sortnum": 2,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "$(item)Black Tulips$() are rare, but they grow in large patches when you do find them. They make black dye."
+    },
+    {
+      "type": "patchouli:crafting",
+      "recipe": "the_deep_forest:black_dye_from_black_tulip"
+    }
+  ],
+  "advancement": "the_deep_forest:guide/enter"
+}

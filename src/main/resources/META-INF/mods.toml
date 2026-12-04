@@ -21,3 +21,10 @@ authors="Travelboy22"
     versionRange="[1.20.1,1.21)"
     ordering="NONE"
     side="BOTH"
+
+[[dependencies.the_deep_forest]]
+    modId="patchouli"
+    mandatory=true
+    versionRange="[1.20.1-80,)"
+    ordering="NONE"
+    side="BOTH"

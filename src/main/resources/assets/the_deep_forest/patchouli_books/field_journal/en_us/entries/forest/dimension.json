@@ -1,0 +1,13 @@
+{
+  "name": "The Dimension",
+  "icon": "the_deep_forest:deepwood_leaves",
+  "category": "the_deep_forest:forest",
+  "sortnum": 0,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "The Deep Forest is one endless, calm woodland of low hills, shallow streams and tall dark trees.$(br2)Nothing spawns here at all: no monsters and no animals. It is a safe place to explore and build."
+    }
+  ],
+  "advancement": "the_deep_forest:guide/enter"
+}

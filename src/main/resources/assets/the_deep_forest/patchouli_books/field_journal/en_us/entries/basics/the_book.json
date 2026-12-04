@@ -1,0 +1,12 @@
+{
+  "name": "This Journal",
+  "icon": "minecraft:book",
+  "category": "the_deep_forest:basics",
+  "sortnum": 1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Lost this journal? Craft a $(item)Book$() with almost anything from the Deep Forest: a Deepwood log, planks, sapling or sign, a Black Tulip, Compressed Xylem or a Portal Sign. You get a new journal and keep the item."
+    }
+  ]
+}

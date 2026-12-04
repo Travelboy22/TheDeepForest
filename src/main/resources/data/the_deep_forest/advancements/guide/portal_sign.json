@@ -1,0 +1,37 @@
+{
+  "display": {
+    "icon": {
+      "item": "the_deep_forest:portal_sign"
+    },
+    "title": {
+      "text": "Signposted"
+    },
+    "description": {
+      "text": "Get a Portal Sign"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "c0": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "the_deep_forest:portal_sign"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "c0"
+    ]
+  ],
+  "parent": "the_deep_forest:guide/enter"
+}

@@ -37,6 +37,7 @@ public class TheDeepForestMod {
 		MinecraftForge.EVENT_BUS.register(this);
 		TheDeepForestModBlocks.REGISTRY.register(modEventBus);
 		TheDeepForestModItems.REGISTRY.register(modEventBus);
+		net.travelboy.thedeepforest.guide.GuideBookRecipe.register(modEventBus);
 		TheDeepForestModTabs.REGISTRY.register(modEventBus);
 		TheDeepForestModTreeDecorators.REGISTRY.register(modEventBus);
 		PortalSignNetwork.register();
