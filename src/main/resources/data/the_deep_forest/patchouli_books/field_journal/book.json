@@ -4,8 +4,17 @@
   "use_resource_pack": true,
   "creative_tab": "the_deep_forest:the_deep_forest_tab",
   "book_texture": "patchouli:textures/gui/book_green.png",
-  "model": "patchouli:book_green",
+  "model": "the_deep_forest:field_journal",
   "show_progress": true,
   "show_toasts": true,
-  "subtitle": "The Deep Forest"
+  "subtitle": "The Deep Forest",
+  "nameplate_color": "2fa39a",
+  "header_color": "1f4a30",
+  "link_color": "1d7a72",
+  "link_hover_color": "2fa39a",
+  "progress_bar_color": "2fa39a",
+  "progress_bar_background": "1f2b24",
+  "macros": {
+    "$(item)": "$(#1d7a72)"
+  }
 }
