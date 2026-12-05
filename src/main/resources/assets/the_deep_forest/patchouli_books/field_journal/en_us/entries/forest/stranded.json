@@ -6,11 +6,11 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "Lost your way home? Look for a warm light between the trees. Small camps are hidden in the forest, each lit by a lantern: a cabin, a tent, a campfire, a hollow log and more. They are rare, so expect to walk a hundred blocks or two to find one.$(br2)Each one holds a chest with six $(item)Compressed Xylem$() and two $(item)Obsidian$(), everything a portal needs, plus a few supplies and a crafting table."
+      "text": "Lost your way home? Look for a warm light between the trees. Small camps lit by a lantern are hidden in the forest: a cabin, a tent, a campfire, a hollow log and more. They are rare, so expect to walk a hundred blocks or two.$(br2)Each camp's chest holds six $(item)Compressed Xylem$() and two $(item)Obsidian$(), everything a portal needs."
     },
     {
       "type": "patchouli:text",
-      "text": "The Compressed Xylem still has to be smelted. Dig down to the bottom of the forest: the last layer above the bedrock is $(item)stone$(), so a wooden pickaxe gets you the cobblestone for a furnace. Deepwood burns well as fuel.$(br2)Then build the frame and fill it with the obsidian, as in $(l:the_deep_forest:basics/portal)Building the Portal$()."
+      "text": "There is a crafting table and a few supplies too. The Compressed Xylem still has to be smelted: dig down to the bottom of the forest, where the last layer above the bedrock is $(item)stone$(). A wooden pickaxe gets you the cobblestone for a furnace, and Deepwood burns well.$(br2)Then build the frame and fill it with the obsidian, as in $(l:the_deep_forest:basics/portal)Building the Portal$()."
     }
   ],
   "advancement": "the_deep_forest:guide/enter"
