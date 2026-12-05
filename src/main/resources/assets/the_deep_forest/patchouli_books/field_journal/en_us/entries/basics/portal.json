@@ -6,7 +6,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "The portal frame is made of $(item)Burnt Compressed Xylem$(). Craft $(item)Compressed Xylem$() from four different logs, then smelt it. You need six."
+      "text": "The portal frame is made of $(item)Burnt Compressed Xylem$(). Craft $(item)Compressed Xylem$() from a dark oak log, a spruce log, a mangrove log and a warped stem, then smelt it. You need six."
     },
     {
       "type": "patchouli:crafting",
@@ -20,6 +20,10 @@
     {
       "type": "patchouli:text",
       "text": "Build the six blocks into a frame with a gap one block wide and two blocks tall. It can face any direction.$(br2)Place $(item)obsidian$() in both spaces of the gap. The obsidian darkens, drips and melts away over a few seconds, leaving a working portal."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Breaking any frame block closes the portal. If it breaks while the obsidian is still melting, the obsidian comes back.$(br2)Some modpacks change these rules: other frame or filler blocks, a longer melt, or a different wait before you travel. Your pack's notes will say so."
     }
   ],
   "priority": true
