@@ -268,10 +268,21 @@ public final class PortalSignLabels {
 
 	// ------------------------------------------------------------------ spawning
 
-	/** Text scale on the plaque: one line is 10 font pixels = 0.25 blocks at scale 1. */
-	private static final float SIGN_SCALE = 0.33F;
-	/** The plaque is 14 pixels (0.875 blocks) wide; leave a small margin. In unscaled font pixels. */
-	private static final int SIGN_LINE_WIDTH = 96;
+	/**
+	 * Text scale on the plaque, from the config (signLabelScale, default 0.33). One line is 10 font pixels = 0.25
+	 * blocks at scale 1, so one font pixel is 1/40 block times the scale.
+	 */
+	private static float signScale() {
+		return net.travelboy.thedeepforest.DeepForestConfig.SIGN_LABEL_SCALE.get().floatValue();
+	}
+
+	/**
+	 * Line width in unscaled font pixels: the plaque is 14 pixels (0.875 blocks) wide, so leave a small margin and fit
+	 * about 0.8 blocks: 0.8 / (scale / 40) = 32 / scale. At the default scale 0.33 that is 96.
+	 */
+	private static int signLineWidth(float scale) {
+		return Math.max(20, (int) (32 / scale));
+	}
 
 	private static void spawnSignLabel(ServerLevel level, BlockPos signPos, Direction facing, List<Component> lines) {
 		// lie flat on the plaque: its front face is 0.375 blocks behind the block's center (toward the frame),
@@ -286,11 +297,15 @@ public final class PortalSignLabels {
 			text.append(lines.get(i));
 		}
 		// text grows upward from its anchor, so lower the anchor by half the text's height to centre it on the plaque
-		// (the plaque spans y 0.25 to 0.75 of the block); a long name may wrap onto a second line
-		int rows = lines.size() + (lines.get(0).getString().length() > 16 ? 1 : 0);
-		double lineHeight = 0.25 * SIGN_SCALE;
+		// (the plaque spans y 0.25 to 0.75 of the block); a long name may wrap onto more lines (about 6 font pixels a character)
+		float scale = signScale();
+		int lineWidth = signLineWidth(scale);
+		int rows = 0;
+		for (Component line : lines)
+			rows += Math.max(1, (int) Math.ceil(line.getString().length() * 6.0 / lineWidth));
+		double lineHeight = 0.25 * scale;
 		double y = signPos.getY() + 0.5 - rows * lineHeight / 2;
-		spawn(level, x, y, z, facing, text, TAG, SIGN_SCALE, SIGN_LINE_WIDTH);
+		spawn(level, x, y, z, facing, text, TAG, scale, lineWidth);
 	}
 
 	/**
@@ -300,7 +315,8 @@ public final class PortalSignLabels {
 	private static void spawnSideLabel(ServerLevel level, BlockPos portalTop, Direction face, Component text) {
 		double x = portalTop.getX() + 0.5 + face.getStepX() * 0.45;
 		double z = portalTop.getZ() + 0.5 + face.getStepZ() * 0.45;
-		spawn(level, x, portalTop.getY() + 0.68, z, face, text, BACK_TAG, 0.5F, 70);
+		float scale = net.travelboy.thedeepforest.DeepForestConfig.SIDE_LABEL_SCALE.get().floatValue(); // config sideLabelScale, default 0.5
+		spawn(level, x, portalTop.getY() + 0.68, z, face, text, BACK_TAG, scale, Math.max(20, (int) (35 / scale)));
 	}
 
 	private static boolean prepareReflection() {

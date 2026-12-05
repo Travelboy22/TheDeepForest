@@ -9,30 +9,65 @@ base.archivesName = mod_id
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
+sourceSets {
+    // Dev-only GameTests (runGameTestServer); never part of the mod jar.
+    gametest {
+        compileClasspath += main.compileClasspath + main.output
+        runtimeClasspath += main.runtimeClasspath + main.output
+    }
+}
+
 neoForge {
     version = project.neo_version
+    addModdingDependenciesTo sourceSets.gametest
 
     runs {
         client { client() }
         server { server(); programArgument '--nogui' }
+        // Loads the mod as a dedicated server without the EULA prompt (runs 0 tests, then stops): a quick load check
+        // Runs the GameTests in src/gametest as a dedicated server (no EULA prompt), then stops.
+        // Add -PwithKubeJS to also load KubeJS and the scripts in run/kubejs.
+        gameTestServer { type = 'gameTestServer'; sourceSet = sourceSets.gametest; systemProperty 'neoforge.enabledGameTestNamespaces', 'the_deep_forest' }
         configureEach { logLevel = org.slf4j.event.Level.INFO }
     }
 
     mods {
-        "${mod_id}" { sourceSet sourceSets.main }
+        "${mod_id}" {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.gametest
+        }
     }
 }
 
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 
 // Patchouli: the guide book. A required dependency (not bundled), so the CurseForge app installs it.
+// KubeJS and Rhino: an optional integration (compat/kubejs), compile-only, so they are never required at runtime.
 repositories {
     maven {
         name = 'BlameJared'
         url = 'https://maven.blamejared.com/'
         content { includeGroup 'vazkii.patchouli' }
     }
+    maven {
+        name = 'LatvianMods'
+        url = 'https://maven.latvian.dev/releases'
+        content { includeGroupByRegex 'dev\\.latvian\\..*' }
+    }
+    // only needed by KubeJS itself in the optional -PwithKubeJS test runs
+    maven {
+        name = 'JitPack'
+        url = 'https://jitpack.io'
+        content { includeGroup 'com.github.rtyley' }
+    }
 }
 dependencies {
-    implementation "vazkii.patchouli:Patchouli:1.21.1-93-NEOFORGE"
+    implementation "vazkii.patchouli:Patchouli:${patchouli_version}"
+    compileOnly "dev.latvian.mods:kubejs-neoforge:${kubejs_version}"
+    compileOnly "dev.latvian.mods:rhino:${rhino_version}"
+    // In-game testing with KubeJS: gradlew runClient -PwithKubeJS
+    if (project.hasProperty('withKubeJS')) {
+        runtimeOnly "dev.latvian.mods:kubejs-neoforge:${kubejs_version}"
+        runtimeOnly "dev.latvian.mods:rhino:${rhino_version}"
+    }
 }

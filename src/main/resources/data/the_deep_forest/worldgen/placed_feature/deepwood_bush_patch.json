@@ -2,8 +2,8 @@
   "feature": "the_deep_forest:deepwood_bush_patch",
   "placement": [
     {
-      "type": "minecraft:rarity_filter",
-      "chance": 3
+      "type": "the_deep_forest:config_rarity",
+      "setting": "bushes"
     },
     {
       "type": "minecraft:in_square"

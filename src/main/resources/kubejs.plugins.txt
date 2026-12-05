@@ -1,0 +1,1 @@
+net.travelboy.thedeepforest.compat.kubejs.DeepForestKubeJSPlugin

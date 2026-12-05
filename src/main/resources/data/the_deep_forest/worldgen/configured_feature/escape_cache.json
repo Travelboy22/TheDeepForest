@@ -1,4 +1,18 @@
 {
   "type": "the_deep_forest:escape_cache",
-  "config": {}
+  "config": {
+    "styles": [
+      "pavilion",
+      "cabin",
+      "ruined_cabin",
+      "lean_to",
+      "stone_hut",
+      "campfire",
+      "platform",
+      "tent",
+      "hollow_log",
+      "wayshrine"
+    ],
+    "loot_table": "the_deep_forest:chests/escape_cache"
+  }
 }

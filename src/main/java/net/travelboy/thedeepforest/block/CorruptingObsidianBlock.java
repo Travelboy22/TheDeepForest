@@ -34,14 +34,20 @@ import net.minecraft.core.BlockPos;
 import java.util.Optional;
 
 /**
- * Temporary block that plays the "corrupt and drip" lighting animation:
- * 8 stages, 10 ticks each (4 seconds), then turns into the Deep Forest portal.
+ * Temporary block that plays the "corrupt and drip" lighting animation: when igniter blocks (block tag
+ * the_deep_forest:portal_igniters, obsidian by default) fill a valid portal frame, both become this block, which
+ * steps through 8 stages (config corruptionTicksPerStage each, 10 ticks by default, so 4 seconds) and then turns
+ * into the Deep Forest portal. If the frame breaks mid-animation it turns back into an igniter block.
+ * Lighting is announced to integrations first (DeepForestEvents.portalLit, also a KubeJS event) and can be cancelled.
  */
 public class CorruptingObsidianBlock extends Block {
 	public static final IntegerProperty STAGE = IntegerProperty.create("stage", 0, 7);
 	public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;
-	/** 10 ticks per stage x 8 stages = 4 seconds for the whole transformation. */
-	public static final int TICKS_PER_STAGE = 10;
+	/** Ticks per animation stage, from the config (default 10 ticks x 8 stages = 4 seconds). */
+	public static int ticksPerStage() {
+		return net.travelboy.thedeepforest.DeepForestConfig.CORRUPTION_TICKS_PER_STAGE.get();
+	}
+
 	/** Near-black ink droplets, about 0.25 blocks across (half the size of vanilla squid ink, which is 0.5). */
 	private static final net.minecraft.core.particles.DustParticleOptions INK = new net.minecraft.core.particles.DustParticleOptions(new org.joml.Vector3f(5 / 255F, 8 / 255F, 6 / 255F), 2.2F);
 
@@ -80,8 +86,8 @@ public class CorruptingObsidianBlock extends Block {
 		Direction.Axis axis = state.getValue(AXIS);
 		Optional<BlockPos> frame = DeepForestPortalBlock.findFrame(level, pos, axis, CorruptingObsidianBlock::isCorruptingOrPortal);
 		if (frame.isEmpty()) {
-			// frame was broken mid-animation: go back to plain obsidian
-			level.setBlock(pos, Blocks.OBSIDIAN.defaultBlockState(), 3);
+			// frame was broken mid-animation: go back to an igniter block (obsidian by default)
+			level.setBlock(pos, net.travelboy.thedeepforest.init.TheDeepForestModTags.igniterBlock().defaultBlockState(), 3);
 			return;
 		}
 		boolean isBottom = frame.get().equals(pos);
@@ -96,7 +102,7 @@ public class CorruptingObsidianBlock extends Block {
 			level.setBlock(pos, state.setValue(STAGE, stage + 1), 2);
 			if (isBottom)
 				level.playSound(null, pos, SoundEvents.SCULK_BLOCK_SPREAD, SoundSource.BLOCKS, 1.0F, 0.6F + stage * 0.05F);
-			level.scheduleTick(pos, this, TICKS_PER_STAGE);
+			level.scheduleTick(pos, this, ticksPerStage());
 		} else {
 			level.setBlock(pos, TheDeepForestModBlocks.DEEP_FOREST_PORTAL.get().defaultBlockState().setValue(DeepForestPortalBlock.AXIS, axis), 18);
 			if (isBottom) {
@@ -107,34 +113,38 @@ public class CorruptingObsidianBlock extends Block {
 		}
 	}
 
-	/** Called when obsidian is placed: lights the portal if it completes a 1x2 obsidian fill inside a valid frame. */
-	public static void tryIgnite(ServerLevel level, BlockPos placed) {
+	/** Called when an igniter block is placed: lights the portal if it completes a 1x2 igniter fill inside a valid frame. */
+	public static void tryIgnite(ServerLevel level, BlockPos placed, @org.jetbrains.annotations.Nullable net.minecraft.world.entity.Entity placer) {
 		for (Direction.Axis axis : new Direction.Axis[]{Direction.Axis.X, Direction.Axis.Z}) {
-			Optional<BlockPos> frame = DeepForestPortalBlock.findFrame(level, placed, axis, s -> s.is(Blocks.OBSIDIAN));
+			Optional<BlockPos> frame = DeepForestPortalBlock.findFrame(level, placed, axis, s -> s.is(net.travelboy.thedeepforest.init.TheDeepForestModTags.PORTAL_IGNITERS));
 			if (frame.isPresent()) {
 				BlockPos bottom = frame.get();
+				if (!net.travelboy.thedeepforest.api.DeepForestEvents.firePortalLit(level, bottom, axis, placer))
+					return; // a script or another mod said no
 				BlockState corrupting = TheDeepForestModBlocks.CORRUPTING_OBSIDIAN.get().defaultBlockState().setValue(AXIS, axis);
 				level.setBlock(bottom, corrupting, 3);
 				level.setBlock(bottom.above(), corrupting, 3);
-				level.scheduleTick(bottom, corrupting.getBlock(), TICKS_PER_STAGE);
-				level.scheduleTick(bottom.above(), corrupting.getBlock(), TICKS_PER_STAGE);
+				level.scheduleTick(bottom, corrupting.getBlock(), ticksPerStage());
+				level.scheduleTick(bottom.above(), corrupting.getBlock(), ticksPerStage());
 				level.playSound(null, bottom, SoundEvents.SCULK_CATALYST_BLOOM, SoundSource.BLOCKS, 1.2F, 0.5F);
 				return;
 			}
 		}
 	}
 
+	/** Watches for igniter blocks placed by players (or other entities) and tries to light a portal with them. */
 	@EventBusSubscriber(modid = TheDeepForestMod.MODID)
 	public static class Ignition {
 		@SubscribeEvent
 		public static void onBlockPlaced(BlockEvent.EntityPlaceEvent event) {
-			if (event.getLevel() instanceof ServerLevel level && event.getPlacedBlock().is(Blocks.OBSIDIAN)) {
+			if (event.getLevel() instanceof ServerLevel level && event.getPlacedBlock().is(net.travelboy.thedeepforest.init.TheDeepForestModTags.PORTAL_IGNITERS)) {
 				BlockPos pos = event.getPos().immutable();
+				net.minecraft.world.entity.Entity placer = event.getEntity();
 				// wait a tick so the placement has fully finished before swapping blocks
 				// (the work queue outlives a singleplayer world, so skip it if this level's server has since stopped)
 				TheDeepForestMod.queueServerWork(1, () -> {
 					if (level.getServer().isRunning() && level.getServer().getLevel(level.dimension()) == level)
-						tryIgnite(level, pos);
+						tryIgnite(level, pos, placer);
 				});
 			}
 		}

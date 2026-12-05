@@ -10,7 +10,7 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.levelgen.placement.PlacementModifierType;
 import net.minecraft.world.level.levelgen.placement.PlacementModifier;
 import net.minecraft.world.level.levelgen.placement.PlacementContext;
-import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
+import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
@@ -37,9 +37,15 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.core.Direction;
 import net.minecraft.core.BlockPos;
 
+import java.util.List;
 import java.util.stream.Stream;
 
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+
+import net.travelboy.thedeepforest.DeepForestConfig;
+import net.travelboy.thedeepforest.api.DeepForestEvents;
 
 /**
  * Feature "the_deep_forest:escape_cache": a small lantern-lit camp, so it can be spotted in the endless night, with a
@@ -47,47 +53,72 @@ import com.mojang.serialization.MapCodec;
  * Compressed Xylem and obsidian, plus a few supplies). Ten styles, each turned to a random direction.
  * Cobblestone for the furnace comes from the stone layer at the bottom of the dimension.
  *
+ * Data: the configured feature JSON (worldgen/configured_feature/escape_cache.json) may list "styles" (which of the
+ * ten styles can generate, default all) and "loot_table" (the chest's loot table); see {@link Config}.
+ * Before a camp is built it is offered to integrations (DeepForestEvents.campGenerate / the KubeJS campGenerate
+ * event), which may change its style and loot table or cancel it.
+ *
  * Placement modifier "the_deep_forest:escape_cache_grid" keeps them rare: the world is split into regions of
- * {@link #REGION} x {@link #REGION} chunks (256 x 256 blocks) and only one chunk per region, picked from the world
- * seed, gets a camp. From any spot the nearest camp is usually 100 to 200 blocks away.
+ * campRegionSize x campRegionSize chunks (config, default 16 = 256 x 256 blocks) and only one chunk per region,
+ * picked from the world seed, gets a camp. With the defaults the nearest camp is usually 100 to 200 blocks away.
+ * Config generateCamps turns camps off.
  */
-public class EscapeCacheFeature extends Feature<NoneFeatureConfiguration> {
+public class EscapeCacheFeature extends Feature<EscapeCacheFeature.Config> {
 	public static final EscapeCacheFeature INSTANCE = new EscapeCacheFeature();
 	public static final ResourceKey<LootTable> LOOT = ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.fromNamespaceAndPath("the_deep_forest", "chests/escape_cache"));
-	public static final int REGION = 16; // chunks
-	private static final int SPREAD = 12; // chunks; the camp's chunk is picked within the first SPREAD x SPREAD chunks of its region
 	private static final int SALT = 74_219_031;
 	private static final int R = 3; // the cleared footprint is 7x7
-	private static final int STYLES = 10;
+
+	/**
+	 * The feature's JSON config. Both fields are optional:
+	 * "styles": names from {@link DeepForestEvents.CampStyles#ALL} (unknown names are skipped; an empty list means no camps);
+	 * "loot_table": the chest's loot table, default the_deep_forest:chests/escape_cache.
+	 */
+	public record Config(List<String> styles, ResourceKey<LootTable> lootTable) implements FeatureConfiguration {
+		public static final Codec<Config> CODEC = RecordCodecBuilder.create(i -> i.group(
+				Codec.STRING.listOf().optionalFieldOf("styles", DeepForestEvents.CampStyles.ALL).forGetter(Config::styles),
+				ResourceKey.codec(Registries.LOOT_TABLE).optionalFieldOf("loot_table", LOOT).forGetter(Config::lootTable)
+		).apply(i, (styles, loot) -> new Config(styles.stream().filter(DeepForestEvents.CampStyles.ALL::contains).toList(), loot)));
+	}
 
 	public EscapeCacheFeature() {
-		super(NoneFeatureConfiguration.CODEC);
+		super(Config.CODEC);
 	}
 
-	private static void setLoot(WorldGenLevel level, RandomSource random, BlockPos pos) {
-		RandomizableContainer.setBlockEntityLootTable(level, random, pos, LOOT);
-	}
-
-	/** True for the one chunk per region that gets a camp. */
+	/** True for the one chunk per region that gets a camp (region size and spread from the config). */
 	public static boolean isCampChunk(long seed, int chunkX, int chunkZ) {
-		int rx = Math.floorDiv(chunkX, REGION), rz = Math.floorDiv(chunkZ, REGION);
+		int region = DeepForestConfig.CAMP_REGION_SIZE.get(), spread = DeepForestConfig.campSpread();
+		int rx = Math.floorDiv(chunkX, region), rz = Math.floorDiv(chunkZ, region);
 		WorldgenRandom r = new WorldgenRandom(new LegacyRandomSource(0L));
 		r.setLargeFeatureWithSalt(seed, rx, rz, SALT);
-		return chunkX == rx * REGION + r.nextInt(SPREAD) && chunkZ == rz * REGION + r.nextInt(SPREAD);
+		return chunkX == rx * region + r.nextInt(spread) && chunkZ == rz * region + r.nextInt(spread);
 	}
 
 	@Override
-	public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
+	public boolean place(FeaturePlaceContext<Config> context) {
 		WorldGenLevel level = context.level();
 		RandomSource random = context.random();
 		BlockPos origin = context.origin();
+		List<String> styles = context.config().styles();
+		if (styles.isEmpty())
+			return false;
 		// try a few spots around the origin until one is flat, dry ground
 		for (int attempt = 0; attempt < 12; attempt++) {
 			int x = origin.getX() + (attempt == 0 ? 0 : random.nextInt(9) - 4);
 			int z = origin.getZ() + (attempt == 0 ? 0 : random.nextInt(9) - 4);
 			int floorY = suitableFloor(level, x, z);
 			if (floorY != Integer.MIN_VALUE) {
-				new Builder(level, random, new BlockPos(x, floorY, z), random.nextInt(4)).build(random.nextInt(STYLES));
+				BlockPos pos = new BlockPos(x, floorY, z);
+				String style = styles.get(random.nextInt(styles.size()));
+				ResourceKey<LootTable> loot = context.config().lootTable();
+				DeepForestEvents.CampGenerate event = DeepForestEvents.fireCampGenerate(level, pos, styles, style, loot);
+				if (event != null) {
+					if (event.isCancelled())
+						return false;
+					style = event.getStyle();
+					loot = event.getLootTable();
+				}
+				new Builder(level, random, pos, random.nextInt(4), loot).build(style);
 				return true;
 			}
 		}
@@ -129,13 +160,15 @@ public class EscapeCacheFeature extends Feature<NoneFeatureConfiguration> {
 		private final RandomSource random;
 		private final BlockPos base;
 		private final int rot;
+		private final ResourceKey<LootTable> loot;
 		private final BlockState planks, log, logX, logZ, leaves, stairs, slab, cobble, mossy;
 
-		Builder(WorldGenLevel level, RandomSource random, BlockPos base, int rot) {
+		Builder(WorldGenLevel level, RandomSource random, BlockPos base, int rot, ResourceKey<LootTable> loot) {
 			this.level = level;
 			this.random = random;
 			this.base = base;
 			this.rot = rot;
+			this.loot = loot;
 			planks = TheDeepForestModBlocks.DEEPWOOD_PLANKS.get().defaultBlockState();
 			BlockState l = TheDeepForestModBlocks.DEEPWOOD_LOG.get().defaultBlockState();
 			boolean axis = l.hasProperty(RotatedPillarBlock.AXIS);
@@ -182,7 +215,7 @@ public class EscapeCacheFeature extends Feature<NoneFeatureConfiguration> {
 
 		private void chest(int u, int y, int v) {
 			put(u, y, v, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, rotate(Direction.NORTH)));
-			setLoot(level, random, at(u, y, v));
+			RandomizableContainer.setBlockEntityLootTable(level, random, at(u, y, v), loot);
 		}
 
 		private void table(int u, int y, int v) {
@@ -215,18 +248,19 @@ public class EscapeCacheFeature extends Feature<NoneFeatureConfiguration> {
 			}
 		}
 
-		void build(int style) {
+		/** Clears the ground and builds the named style (one of DeepForestEvents.CampStyles.ALL). */
+		void build(String style) {
 			clearing();
 			switch (style) {
-				case 0 -> pavilion();
-				case 1 -> cabin(false);
-				case 2 -> cabin(true);
-				case 3 -> leanTo();
-				case 4 -> stoneHut();
-				case 5 -> campfire();
-				case 6 -> platform();
-				case 7 -> tent();
-				case 8 -> hollowLog();
+				case "pavilion" -> pavilion();
+				case "cabin" -> cabin(false);
+				case "ruined_cabin" -> cabin(true);
+				case "lean_to" -> leanTo();
+				case "stone_hut" -> stoneHut();
+				case "campfire" -> campfire();
+				case "platform" -> platform();
+				case "tent" -> tent();
+				case "hollow_log" -> hollowLog();
 				default -> wayshrine();
 			}
 		}
@@ -407,7 +441,7 @@ public class EscapeCacheFeature extends Feature<NoneFeatureConfiguration> {
 		}
 	}
 
-	/** Placement modifier: lets a chunk through only if it is its region's camp chunk. */
+	/** Placement modifier: lets a chunk through only if camps are on (config generateCamps) and it is its region's camp chunk. */
 	public static class Grid extends PlacementModifier {
 		public static final Grid GRID = new Grid();
 		public static final MapCodec<Grid> CODEC = MapCodec.unit(() -> GRID);
@@ -416,7 +450,7 @@ public class EscapeCacheFeature extends Feature<NoneFeatureConfiguration> {
 		@Override
 		public Stream<BlockPos> getPositions(PlacementContext context, RandomSource random, BlockPos pos) {
 			ChunkPos chunk = new ChunkPos(pos);
-			return isCampChunk(context.getLevel().getSeed(), chunk.x, chunk.z) ? Stream.of(pos) : Stream.empty();
+			return DeepForestConfig.GENERATE_CAMPS.get() && isCampChunk(context.getLevel().getSeed(), chunk.x, chunk.z) ? Stream.of(pos) : Stream.empty();
 		}
 
 		@Override
@@ -431,6 +465,7 @@ public class EscapeCacheFeature extends Feature<NoneFeatureConfiguration> {
 		public static void onRegister(RegisterEvent event) {
 			event.register(Registries.FEATURE, ResourceLocation.fromNamespaceAndPath("the_deep_forest", "escape_cache"), () -> INSTANCE);
 			event.register(Registries.PLACEMENT_MODIFIER_TYPE, ResourceLocation.fromNamespaceAndPath("the_deep_forest", "escape_cache_grid"), () -> Grid.TYPE);
+			event.register(Registries.PLACEMENT_MODIFIER_TYPE, ResourceLocation.fromNamespaceAndPath("the_deep_forest", "config_rarity"), () -> ConfigRarityFilter.TYPE);
 		}
 	}
 }

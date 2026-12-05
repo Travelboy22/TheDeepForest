@@ -210,11 +210,12 @@ public class PortalSignScreen extends Screen {
 		layout.addChild(new StringWidget(Component.literal("Showing " + (wide ? "all " : "nearby ") + scope + " (one-way link)").withStyle(ChatFormatting.GRAY), this.font));
 
 		if (list.isEmpty()) {
+			long range = wide ? data.wideRange() : data.naturalRange(); // configured, in Deep Forest blocks
 			layout.addChild(new StringWidget(Component.literal("No portals found nearby in the other dimension.").withStyle(ChatFormatting.YELLOW), this.font));
 			layout.addChild(help(data.deepForestSide()
-					? "Portals show up here once they've been lit (or traveled through) and are within about " + (wide ? "4096" : "1024") + " blocks (Overworld) or "
-							+ (wide ? "512" : "128") + " blocks (Nether) of where this portal leads."
-					: "Deep Forest portals show up here once they've been lit (or traveled through) and are within about " + (wide ? "64" : "16")
+					? "Portals show up here once they've been lit (or traveled through) and are within about " + (range * 64) + " blocks (Overworld) or "
+							+ (range * 8) + " blocks (Nether) of where this portal leads."
+					: "Deep Forest portals show up here once they've been lit (or traveled through) and are within about " + range
 							+ " blocks of where this portal leads in the Deep Forest."));
 		} else {
 			layout.addChild(help("Click a portal to make it this portal's travel partner in that dimension (replaces the current one)."));
