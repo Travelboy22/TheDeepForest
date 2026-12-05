@@ -17,6 +17,7 @@ import net.minecraft.core.BlockPos;
 
 import java.util.Optional;
 
+/** Deepwood Sapling: grows the configured feature the_deep_forest:deepwood_tree (the same tree as in world generation). */
 public class DeepwoodSaplingBlock extends SaplingBlock {
 	public static final TreeGrower TREE_GROWER = new TreeGrower("deepwood_sapling", Optional.empty(), Optional.of(getFeatureKey("the_deep_forest:deepwood_tree")), Optional.empty());
 

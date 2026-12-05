@@ -12,6 +12,7 @@ import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.BlockItem;
 
+/** Item registry: every item is the block item of a block in {@link TheDeepForestModBlocks}. */
 public class TheDeepForestModItems {
 	public static final DeferredRegister.Items REGISTRY = DeferredRegister.createItems(TheDeepForestMod.MODID);
 	public static final DeferredItem<Item> DEEPWOOD_LOG;

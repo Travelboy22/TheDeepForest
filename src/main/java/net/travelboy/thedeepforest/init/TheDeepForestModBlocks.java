@@ -18,6 +18,10 @@ import net.minecraft.client.renderer.Sheets;
 
 import java.util.function.Function;
 
+/**
+ * Block registry. Also hooks the Deepwood signs up to the vanilla sign block entity and registers their wood type
+ * texture on the client.
+ */
 @EventBusSubscriber(modid = TheDeepForestMod.MODID)
 public class TheDeepForestModBlocks {
 	public static final DeferredRegister.Blocks REGISTRY = DeferredRegister.createBlocks(TheDeepForestMod.MODID);

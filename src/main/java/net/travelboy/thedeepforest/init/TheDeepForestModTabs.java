@@ -14,6 +14,7 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.network.chat.Component;
 import net.minecraft.core.registries.Registries;
 
+/** The mod's creative tab, plus a few blocks added to the vanilla Building Blocks and Natural Blocks tabs. */
 @EventBusSubscriber(modid = TheDeepForestMod.MODID)
 public class TheDeepForestModTabs {
 	public static final DeferredRegister<CreativeModeTab> REGISTRY = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, TheDeepForestMod.MODID);

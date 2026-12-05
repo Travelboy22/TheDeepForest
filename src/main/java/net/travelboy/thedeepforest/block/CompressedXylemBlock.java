@@ -10,6 +10,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.core.Direction;
 import net.minecraft.core.BlockPos;
 
+/** Compressed Xylem: crafted from four different logs, smelted into Burnt Compressed Xylem. Camp chests hold six. */
 public class CompressedXylemBlock extends Block {
 	public CompressedXylemBlock(BlockBehaviour.Properties properties) {
 		super(properties.mapColor(MapColor.COLOR_BROWN).sound(SoundType.WOOD).strength(2.5f, 3f).ignitedByLava().instrument(NoteBlockInstrument.BASS));

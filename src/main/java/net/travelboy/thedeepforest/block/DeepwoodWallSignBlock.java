@@ -13,6 +13,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.core.Direction;
 import net.minecraft.core.BlockPos;
 
+/** Wall-mounted Deepwood Sign; placed by the same item as the standing sign and drops it. */
 public class DeepwoodWallSignBlock extends WallSignBlock {
 	public DeepwoodWallSignBlock(BlockBehaviour.Properties properties) {
 		super(TheDeepForestModWoodTypes.DEEPWOOD_SIGN_WOOD_TYPE, properties.mapColor(MapColor.COLOR_BLACK).sound(SoundType.WOOD).strength(1f).ignitedByLava().instrument(NoteBlockInstrument.BASS).forceSolidOn()

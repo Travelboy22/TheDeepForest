@@ -12,6 +12,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.core.Direction;
 import net.minecraft.core.BlockPos;
 
+/** Standing Deepwood Sign: a vanilla sign in the deepwood wood type (texture entity/signs/deepwood_sign). */
 public class DeepwoodSignBlock extends StandingSignBlock {
 	public DeepwoodSignBlock(BlockBehaviour.Properties properties) {
 		super(TheDeepForestModWoodTypes.DEEPWOOD_SIGN_WOOD_TYPE, properties.mapColor(MapColor.COLOR_BLACK).sound(SoundType.WOOD).strength(1f).ignitedByLava().instrument(NoteBlockInstrument.BASS).forceSolidOn());
