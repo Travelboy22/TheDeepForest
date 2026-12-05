@@ -7,6 +7,7 @@ modId="the_deep_forest"
 version="1.0.1"
 displayName="The Deep Forest"
 authors="Travelboy22"
+description='''A peaceful, always-midnight forest dimension at a 1:64 scale. Build a frame of Burnt Compressed Xylem, fill it with obsidian, and travel. Portal Signs name, link and steer your portals.'''
 
 [[mixins]]
 config="the_deep_forest.mixins.json"
