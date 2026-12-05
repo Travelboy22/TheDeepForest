@@ -29,6 +29,12 @@ import java.util.function.Supplier;
 /**
  * Server side of the Portal Sign: builds the data the sign screen shows, and applies the player's
  * rename / toggle / link / unlink actions (all re-validated on the server).
+ *
+ * Packet flow (Forge SimpleChannel "the_deep_forest:portal_sign"): right-clicking a Portal Sign sends {@link OpenSign}
+ * (server to client) with the portal's details and the portals it may link to; each button press sends
+ * {@link SignAction} (client to server); the server applies it and answers with a fresh OpenSign marked "refresh",
+ * which only updates a screen that is already open. Link ranges come from the config (naturalLinkRange,
+ * adminLinkRange) and are sent along so the screen can explain them.
  */
 public final class PortalSignNetwork {
 	public static final int MAX_CANDIDATES = 96; // the list scrolls, so this only bounds packet size
@@ -47,8 +53,9 @@ public final class PortalSignNetwork {
 	/** refresh = true when this is the server's answer to an action (only updates an already-open screen). */
 	/** candidates = natural-range list (everyone); overrideCandidates = wide-range list (creative/operators only, else empty). */
 	/** splitSides: this Deep Forest portal has partners in both dimensions and a sign, so its two sides lead to different places. */
+	/** naturalRange / wideRange: the configured link ranges in Deep Forest blocks, only used for the screen's help text. */
 	public record OpenSign(String dim, BlockPos portal, String name, boolean deepForestSide, boolean toNether, boolean splitSides, String partnersText, String linkText, boolean canOverride, boolean refresh,
-			List<Candidate> candidates, List<Candidate> overrideCandidates) {
+			int naturalRange, int wideRange, List<Candidate> candidates, List<Candidate> overrideCandidates) {
 		public void write(FriendlyByteBuf buf) {
 			buf.writeUtf(dim);
 			buf.writeBlockPos(portal);
@@ -60,6 +67,8 @@ public final class PortalSignNetwork {
 			buf.writeUtf(linkText, 256);
 			buf.writeBoolean(canOverride);
 			buf.writeBoolean(refresh);
+			buf.writeVarInt(naturalRange);
+			buf.writeVarInt(wideRange);
 			writeList(buf, candidates);
 			writeList(buf, overrideCandidates);
 		}
@@ -97,9 +106,11 @@ public final class PortalSignNetwork {
 			String link = buf.readUtf(256);
 			boolean canOverride = buf.readBoolean();
 			boolean refresh = buf.readBoolean();
+			int naturalRange = buf.readVarInt();
+			int wideRange = buf.readVarInt();
 			List<Candidate> natural = readList(buf);
 			List<Candidate> wide = readList(buf);
-			return new OpenSign(dim, portal, name, df, toNether, split, partnersText, link, canOverride, refresh, natural, wide);
+			return new OpenSign(dim, portal, name, df, toNether, split, partnersText, link, canOverride, refresh, naturalRange, wideRange, natural, wide);
 		}
 	}
 
@@ -133,13 +144,14 @@ public final class PortalSignNetwork {
 
 	/**
 	 * How far around a portal's matching spot to list portals (in the target dimension's blocks).
-	 * Natural range (everyone) is the same in both directions: a portal counts as nearby if either portal could
-	 * realistically lead to the other's area, i.e. within 16 Deep Forest blocks = 1024 Overworld blocks = 128 Nether blocks.
-	 * Creative players and operators get 4x that as the override range.
+	 * The range is configured in Deep Forest blocks (naturalLinkRange for everyone, default 16; adminLinkRange for
+	 * admins, default 64) and scaled for the target: x64 for the Overworld, x8 for the Nether. So by default a portal
+	 * counts as nearby within 16 Deep Forest blocks = 1024 Overworld blocks = 128 Nether blocks, in both directions.
 	 */
 	public static int listRadius(ResourceKey<Level> target, boolean wide) {
-		int natural = target == Level.OVERWORLD ? 1024 : target == Level.NETHER ? 128 : 16; // Deep Forest: 16
-		return wide ? natural * 4 : natural;
+		int range = wide ? net.travelboy.thedeepforest.DeepForestConfig.ADMIN_LINK_RANGE.get() : net.travelboy.thedeepforest.DeepForestConfig.NATURAL_LINK_RANGE.get();
+		int scale = target == Level.OVERWORLD ? 64 : target == Level.NETHER ? 8 : 1;
+		return (int) Math.min(30_000_000L, (long) range * scale);
 	}
 
 	/** Nearby portals in the dimension(s) this portal can lead to, around where it would normally come out. */
@@ -221,13 +233,14 @@ public final class PortalSignNetwork {
 				partnersText.append(", ");
 			partnersText.append(dimLabel(pd)).append(": ").append(registry.find(pd, pp).map(PortalRegistry.Entry::displayName).orElse("portal"));
 		});
-		CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new OpenSign(e.dim, bottom, e.name, deepForestSide, e.toNether, split, partnersText.toString(), linkText, canOverride, refresh, candidates(level, bottom, false),
+		CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new OpenSign(e.dim, bottom, e.name, deepForestSide, e.toNether, split, partnersText.toString(), linkText, canOverride, refresh,
+				net.travelboy.thedeepforest.DeepForestConfig.NATURAL_LINK_RANGE.get(), net.travelboy.thedeepforest.DeepForestConfig.ADMIN_LINK_RANGE.get(), candidates(level, bottom, false),
 				canOverride ? candidates(level, bottom, true) : List.of()));
 	}
 
-	/** The wide override range is for players in creative mode or operators (permission level 2+); everyone else gets the natural range. */
+	/** The wide admin range is for operators (config adminPermissionLevel, default 2) and, if creativeIsAdmin, creative players; everyone else gets the natural range. */
 	public static boolean canOverride(ServerPlayer player) {
-		return player.isCreative() || player.hasPermissions(2);
+		return (player.isCreative() && net.travelboy.thedeepforest.DeepForestConfig.CREATIVE_IS_ADMIN.get()) || player.hasPermissions(net.travelboy.thedeepforest.DeepForestConfig.ADMIN_PERMISSION_LEVEL.get());
 	}
 
 	private static void handleAction(SignAction a, Supplier<NetworkEvent.Context> context) {

@@ -28,3 +28,11 @@ authors="Travelboy22"
     versionRange="[1.20.1-80,)"
     ordering="NONE"
     side="BOTH"
+
+# Optional: scripts can use the DeepForestEvents (portalLit, portalTravel, campGenerate) when KubeJS is installed
+[[dependencies.the_deep_forest]]
+    modId="kubejs"
+    mandatory=false
+    versionRange="[2001.6,)"
+    ordering="NONE"
+    side="BOTH"

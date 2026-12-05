@@ -61,9 +61,17 @@ import java.util.Comparator;
 import com.google.common.collect.ImmutableSet;
 
 /**
- * Deep Forest portal: a fixed 1 wide x 2 tall portal inside a 6-block Burnt Compressed Xylem frame.
- * Overworld/Nether -> Deep Forest, Deep Forest -> Overworld. Coordinates scale by the dimension
- * types' coordinate_scale (Deep Forest = 64, so 1 block there = 64 in the Overworld = 8 in the Nether).
+ * Deep Forest portal: a fixed 1 wide x 2 tall portal inside a 6-block frame (block tag the_deep_forest:portal_frame,
+ * Burnt Compressed Xylem by default). Overworld/Nether -> Deep Forest, Deep Forest -> Overworld or Nether (chosen on
+ * the Portal Sign, or both with split sides). Coordinates scale by the dimension types' coordinate_scale
+ * (Deep Forest = 64, so 1 block there = 64 in the Overworld = 8 in the Nether).
+ *
+ * 1.20.1 has no generic portal API, so {@link #entityInside} counts the charge-up itself and then calls
+ * {@link #getPortalDestination}, which picks the destination in this order: Portal Sign link, remembered travel
+ * partner, closest existing portal near the scaled position, or a newly built portal. Portal names, links and
+ * partners live in {@link net.travelboy.thedeepforest.custom.PortalRegistry}. The destination is then offered to
+ * integrations (DeepForestEvents.portalTravel / the KubeJS portalTravel event), which may change or cancel it, and
+ * the entity is moved with Forge's ITeleporter ({@link Destination#teleport}).
  */
 public class DeepForestPortalBlock extends Block {
 	public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;
@@ -112,8 +120,9 @@ public class DeepForestPortalBlock extends Block {
 
 	// ------------------------------------------------------------------ frame helpers (shared with CorruptingObsidianBlock)
 
+	/** A frame block is anything in the block tag the_deep_forest:portal_frame. */
 	public static boolean isFrame(BlockGetter level, BlockPos pos) {
-		return level.getBlockState(pos).is(TheDeepForestModBlocks.BURNT_COMPRESSED_XYLEM.get());
+		return level.getBlockState(pos).is(net.travelboy.thedeepforest.init.TheDeepForestModTags.PORTAL_FRAME);
 	}
 
 	/** True when bottom and bottom.above() match the interior predicate and all 6 frame blocks are in place. */
@@ -150,7 +159,8 @@ public class DeepForestPortalBlock extends Block {
 
 	/**
 	 * 1.20.1 has no generic portal API (only the hard-coded Nether portal), so the charge-up is tracked here:
-	 * players wait the same time as for a Nether portal (80 ticks, 1 in creative), other entities go through at once.
+	 * players wait config chargeTicks, or the same time as for a Nether portal (80 ticks, 1 in creative) when it is -1;
+	 * other entities go through at once.
 	 * On the client the vanilla "inside portal" flag only drives the confusion effect (screen wobble + overlay).
 	 */
 	private static final Map<Entity, long[]> INSIDE = new java.util.WeakHashMap<>(); // entity -> {last game tick, ticks inside}
@@ -167,7 +177,7 @@ public class DeepForestPortalBlock extends Block {
 		if (!(level instanceof ServerLevel serverLevel))
 			return;
 		if (entity.isOnPortalCooldown()) {
-			entity.setPortalCooldown(); // just arrived: stay put until the player steps out
+			entity.setPortalCooldown(cooldownTicks(entity)); // just arrived: stay put until the player steps out
 			INSIDE.remove(entity);
 			return;
 		}
@@ -178,13 +188,25 @@ public class DeepForestPortalBlock extends Block {
 		// like the original (vanilla 1.21 portals): time outside the portal drains the charge by 4 per tick instead of resetting it
 		t[1] = Math.max(0, t[1] - 4 * (now - t[0] - 1)) + 1;
 		t[0] = now;
-		if (t[1] >= entity.getPortalWaitTime()) {
+		if (t[1] >= chargeTicks(entity)) {
 			INSIDE.remove(entity);
-			entity.setPortalCooldown();
+			entity.setPortalCooldown(cooldownTicks(entity));
 			Destination dest = getPortalDestination(serverLevel, entity, pos);
 			if (dest != null)
 				dest.teleport(entity);
 		}
+	}
+
+	/** Charge-up time: config chargeTicks for players (-1 = vanilla Nether portal wait), at once for other entities. */
+	private static int chargeTicks(Entity entity) {
+		int configured = net.travelboy.thedeepforest.DeepForestConfig.PORTAL_CHARGE_TICKS.get();
+		return configured >= 0 && entity instanceof Player ? configured : entity.getPortalWaitTime();
+	}
+
+	/** Cooldown after travelling: config cooldownTicks, or vanilla's (10 ticks for players, 300 for others) when it is -1. */
+	private static int cooldownTicks(Entity entity) {
+		int configured = net.travelboy.thedeepforest.DeepForestConfig.PORTAL_COOLDOWN_TICKS.get();
+		return configured >= 0 ? configured : entity.getDimensionChangingDelay();
 	}
 
 	/** Where an entity going through a portal ends up (replaces 1.21's DimensionTransition). */
@@ -231,12 +253,35 @@ public class DeepForestPortalBlock extends Block {
 		return DEEP_FOREST;
 	}
 
-	/** How far around the matching spot to look for an existing portal (in destination blocks). */
+	/** How far around the matching spot to look for an existing portal (in destination blocks), from the config. */
 	public static int searchRadius(ResourceKey<Level> dest) {
-		return dest == Level.OVERWORLD ? 128 : 16;
+		if (dest == Level.OVERWORLD)
+			return net.travelboy.thedeepforest.DeepForestConfig.SEARCH_RADIUS_OVERWORLD.get();
+		if (dest == Level.NETHER)
+			return net.travelboy.thedeepforest.DeepForestConfig.SEARCH_RADIUS_NETHER.get();
+		return net.travelboy.thedeepforest.DeepForestConfig.SEARCH_RADIUS_DEEP_FOREST.get();
 	}
 
+	/** Works out the destination and lets integrations change or cancel it (null cancels the trip). */
 	public Destination getPortalDestination(ServerLevel currentLevel, Entity entity, BlockPos portalEntryPos) {
+		Destination dest = findDestination(currentLevel, entity, portalEntryPos);
+		if (dest == null)
+			return null;
+		BlockPos from = bottomOf(currentLevel, portalEntryPos);
+		BlockPos arrivalPortal = BlockPos.containing(dest.pos());
+		BlockPos toPortal = dest.newLevel().getBlockState(arrivalPortal).is(this) ? bottomOf(dest.newLevel(), arrivalPortal) : null;
+		net.travelboy.thedeepforest.api.DeepForestEvents.PortalTravel event = net.travelboy.thedeepforest.api.DeepForestEvents.firePortalTravel(entity, currentLevel, from, dest.newLevel(), dest.pos(), toPortal);
+		if (event != null) {
+			if (event.isCancelled())
+				return null;
+			if (event.isChanged())
+				dest = new Destination(event.getToLevel(), event.getToPos(), dest.speed(), dest.yRot(), dest.xRot(), BlockPos.containing(event.getToPos()));
+		}
+		return dest;
+	}
+
+	/** The mod's own destination logic (link, partner, nearest portal, new portal), before integrations get a say. */
+	private Destination findDestination(ServerLevel currentLevel, Entity entity, BlockPos portalEntryPos) {
 		net.minecraft.server.MinecraftServer server = currentLevel.getServer();
 		net.travelboy.thedeepforest.custom.PortalRegistry registry = net.travelboy.thedeepforest.custom.PortalRegistry.get(server);
 		net.travelboy.thedeepforest.custom.PortalRegistry.Entry info = registry.ensure(dimId(currentLevel), bottomOf(currentLevel, portalEntryPos));
@@ -469,7 +514,7 @@ public class DeepForestPortalBlock extends Block {
 		}
 		BlockPos chosen = found[0] != null ? found[0] : found[1];
 
-		BlockState frame = TheDeepForestModBlocks.BURNT_COMPRESSED_XYLEM.get().defaultBlockState();
+		BlockState frame = net.travelboy.thedeepforest.init.TheDeepForestModTags.frameBlock().defaultBlockState();
 		BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
 		BlockPos best = chosen;
 		if (best == null) {

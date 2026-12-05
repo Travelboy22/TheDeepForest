@@ -9,19 +9,32 @@ base.archivesName = mod_id
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 
+sourceSets {
+    // Dev-only GameTests (runGameTestServer); never part of the mod jar.
+    gametest {
+        compileClasspath += main.compileClasspath + main.output
+        runtimeClasspath += main.runtimeClasspath + main.output
+    }
+}
+
 legacyForge {
     version = project.forge_version
+    addModdingDependenciesTo sourceSets.gametest
 
     runs {
         client { client() }
         server { server(); programArgument '--nogui'; gameDirectory = project.file('run-server') }
-        // Loads the mod as a dedicated server without the EULA prompt (runs 0 tests, then stops)
-        gameTestServer { type = 'gameTestServer'; systemProperty 'forge.enabledGameTestNamespaces', 'the_deep_forest' }
+        // Runs the GameTests in src/gametest as a dedicated server (no EULA prompt), then stops.
+        // Add -PwithKubeJS to also load KubeJS and the scripts in run/kubejs.
+        gameTestServer { type = 'gameTestServer'; sourceSet = sourceSets.gametest; systemProperty 'forge.enabledGameTestNamespaces', 'the_deep_forest' }
         configureEach { logLevel = org.slf4j.event.Level.INFO }
     }
 
     mods {
-        "${mod_id}" { sourceSet sourceSets.main }
+        "${mod_id}" {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.gametest
+        }
     }
 }
 
@@ -43,13 +56,34 @@ jar {
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 
 // Patchouli: the guide book. A required dependency (not bundled), so the CurseForge app installs it.
+// KubeJS, Rhino and Architectury: an optional integration (compat/kubejs), compile-only, never required at runtime.
 repositories {
     maven {
         name = 'BlameJared'
         url = 'https://maven.blamejared.com/'
         content { includeGroup 'vazkii.patchouli' }
     }
+    maven {
+        name = 'LatvianMods'
+        url = 'https://maven.latvian.dev/releases'
+        content { includeGroupByRegex 'dev\\.latvian\\..*' }
+    }
+    maven {
+        name = 'Architectury'
+        url = 'https://maven.architectury.dev/'
+        content { includeGroup 'dev.architectury' }
+    }
 }
 dependencies {
-    modImplementation "vazkii.patchouli:Patchouli:1.20.1-85-FORGE"
+    modImplementation "vazkii.patchouli:Patchouli:${patchouli_version}"
+    // modCompileOnly remaps the (SRG-named) jars to the dev mappings; they are not loaded in normal dev runs
+    modCompileOnly "dev.latvian.mods:kubejs-forge:${kubejs_version}"
+    modCompileOnly "dev.latvian.mods:rhino-forge:${rhino_version}"
+    modCompileOnly "dev.architectury:architectury-forge:${architectury_version}"
+    // In-game testing with KubeJS: gradlew runClient -PwithKubeJS (or runGameTestServer -PwithKubeJS)
+    if (project.hasProperty('withKubeJS')) {
+        modRuntimeOnly "dev.latvian.mods:kubejs-forge:${kubejs_version}"
+        modRuntimeOnly "dev.latvian.mods:rhino-forge:${rhino_version}"
+        modRuntimeOnly "dev.architectury:architectury-forge:${architectury_version}"
+    }
 }

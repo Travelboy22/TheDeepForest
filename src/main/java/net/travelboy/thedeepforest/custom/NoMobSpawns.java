@@ -16,6 +16,7 @@ import java.util.ArrayList;
  * The Deep Forest is peaceful: no mob ever spawns there naturally, even though it is always night.
  * The biome already has no spawners, but other mods and modpacks can add spawns to every biome with
  * biome modifiers, so natural spawning is also cleared here for this dimension only.
+ * Config option blockMobSpawns turns this off, so modpacks can add mobs to the Deep Forest.
  */
 @Mod.EventBusSubscriber(modid = "the_deep_forest")
 public class NoMobSpawns {
@@ -23,7 +24,7 @@ public class NoMobSpawns {
 
 	@SubscribeEvent
 	public static void onPotentialSpawns(LevelEvent.PotentialSpawns event) {
-		if (!(event.getLevel() instanceof Level level) || !level.dimension().equals(DIMENSION))
+		if (!net.travelboy.thedeepforest.DeepForestConfig.BLOCK_MOB_SPAWNS.get() || !(event.getLevel() instanceof Level level) || !level.dimension().equals(DIMENSION))
 			return;
 		for (MobSpawnSettings.SpawnerData data : new ArrayList<>(event.getSpawnerDataList()))
 			event.removeSpawnerData(data);
