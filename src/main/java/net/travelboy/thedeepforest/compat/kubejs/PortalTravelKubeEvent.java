@@ -15,7 +15,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * DeepForestEvents.portalTravel: event.entity, event.level (where it comes from), event.fromPortal,
+ * DeepForestEvents.portalTravel: event.entity, event.level and event.fromDimension (where it comes from), event.fromPortal,
  * event.toDimension, event.toX/toY/toZ, event.toPortal (null after a change).
  * event.setDestination('minecraft:the_end', 0, 64, 0) sends the entity somewhere else; event.cancel() keeps it here.
  */
@@ -33,6 +33,11 @@ public class PortalTravelKubeEvent extends LevelEventJS {
 
 	public Entity getEntity() {
 		return event.getEntity();
+	}
+
+	/** The dimension the entity comes from, like "minecraft:overworld". */
+	public String getFromDimension() {
+		return event.getFromLevel().dimension().location().toString();
 	}
 
 	public BlockPos getFromPortal() {
