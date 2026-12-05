@@ -1,5 +1,5 @@
 {
-  "name": "Deep Forest Field Journal",
+  "name": "Field Journal",
   "landing_text": "Notes on a quiet forest beyond the Overworld and the Nether. Nothing hostile lives there, and one block of its ground covers 64 in the Overworld.$(br2)Start with $(l:the_deep_forest:basics/portal)Building the Portal$(/l). More notes appear once you have been there.",
   "use_resource_pack": true,
   "creative_tab": "the_deep_forest:the_deep_forest_tab",
