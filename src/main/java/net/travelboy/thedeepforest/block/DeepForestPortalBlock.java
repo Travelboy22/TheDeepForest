@@ -635,7 +635,7 @@ public class DeepForestPortalBlock extends Block {
 			event.register(Registries.POINT_OF_INTEREST_TYPE, POI_ID, () -> new PoiType(ImmutableSet.copyOf(TheDeepForestModBlocks.DEEP_FOREST_PORTAL.get().getStateDefinition().getPossibleStates()), 0, 1));
 		}
 
-		/** Deepwood Leaves are a locked element, so they're added to The Deep Forest tab here (right after the planks). */
+		/** Adds Deepwood Leaves to The Deep Forest tab right after the planks (the tab itself lists them without the leaves). */
 		@SubscribeEvent
 		public static void onBuildTab(BuildCreativeModeTabContentsEvent event) {
 			if (event.getTabKey().equals(TheDeepForestModTabs.THE_DEEP_FOREST_TAB.getKey()))

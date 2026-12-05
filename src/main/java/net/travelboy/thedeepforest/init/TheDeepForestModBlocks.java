@@ -22,6 +22,10 @@ import java.util.function.Function;
 import java.util.HashSet;
 import java.util.Set;
 
+/**
+ * Block registry. Also hooks the Deepwood signs up to the vanilla sign block entity and registers their wood type
+ * texture on the client.
+ */
 @Mod.EventBusSubscriber(modid = TheDeepForestMod.MODID, bus = Mod.EventBusSubscriber.Bus.MOD)
 public class TheDeepForestModBlocks {
 	public static final DeferredRegister<Block> REGISTRY = DeferredRegister.create(ForgeRegistries.BLOCKS, TheDeepForestMod.MODID);

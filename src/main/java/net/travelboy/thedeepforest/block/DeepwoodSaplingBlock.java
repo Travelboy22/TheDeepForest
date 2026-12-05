@@ -17,6 +17,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.BlockPos;
 
 
+/** Deepwood Sapling: grows the configured feature the_deep_forest:deepwood_tree (the same tree as in world generation). */
 public class DeepwoodSaplingBlock extends SaplingBlock {
 	public static final AbstractTreeGrower TREE_GROWER = new AbstractTreeGrower() {
 		@Override

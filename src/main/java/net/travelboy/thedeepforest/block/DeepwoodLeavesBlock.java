@@ -9,6 +9,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.core.Direction;
 import net.minecraft.core.BlockPos;
 
+/** Deepwood Leaves: leaves of the deepwood tree; they may drop Deepwood Saplings (loot table blocks/deepwood_leaves). */
 public class DeepwoodLeavesBlock extends LeavesBlock {
 	public DeepwoodLeavesBlock(BlockBehaviour.Properties properties) {
 		super(properties.mapColor(MapColor.PLANT).sound(SoundType.AZALEA_LEAVES).strength(0.2f).noOcclusion().isRedstoneConductor((bs, br, bp) -> false).ignitedByLava().isSuffocating((bs, br, bp) -> false).isViewBlocking((bs, br, bp) -> false));

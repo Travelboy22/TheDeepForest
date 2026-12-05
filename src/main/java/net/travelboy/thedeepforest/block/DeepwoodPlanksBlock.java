@@ -10,6 +10,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.core.Direction;
 import net.minecraft.core.BlockPos;
 
+/** Deepwood Planks: crafted from Deepwood Logs; used for Deepwood Signs and Portal Signs. */
 public class DeepwoodPlanksBlock extends Block {
 	public DeepwoodPlanksBlock(BlockBehaviour.Properties properties) {
 		super(properties.mapColor(MapColor.COLOR_BLACK).sound(SoundType.WOOD).strength(2f, 3f).ignitedByLava().instrument(NoteBlockInstrument.BASS));

@@ -6,6 +6,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import net.minecraft.world.entity.Display;
 import net.minecraft.network.chat.Component;
 
+/** TextDisplay's setters are private; the portal labels need them (works with obfuscated names in production via the refmap). */
 @Mixin(Display.TextDisplay.class)
 public interface TextDisplayAccessor {
 	@Invoker("setText")
