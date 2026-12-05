@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "the_deep_forest:the_deep_forest",
+  "features": "the_deep_forest:deepwood_bush_patch",
+  "step": "vegetal_decoration"
+}

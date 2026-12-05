@@ -1,0 +1,17 @@
+{
+  "name": "Stranded",
+  "icon": "minecraft:lantern",
+  "category": "the_deep_forest:forest",
+  "sortnum": 3,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Lost your way home? Look for a warm light between the trees. Small deepwood shelters with a hanging lantern are scattered through the forest.$(br2)Each one holds a chest with six $(item)Compressed Xylem$() and two $(item)Obsidian$(), everything a portal needs, plus a few supplies and a crafting table."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "The Compressed Xylem still has to be smelted. Dig down to the bottom of the forest: the last layer above the bedrock is $(item)stone$(), so a wooden pickaxe gets you the cobblestone for a furnace. Deepwood burns well as fuel.$(br2)Then build the frame and fill it with the obsidian, as in $(l:the_deep_forest:basics/portal)Building the Portal$()."
+    }
+  ],
+  "advancement": "the_deep_forest:guide/enter"
+}

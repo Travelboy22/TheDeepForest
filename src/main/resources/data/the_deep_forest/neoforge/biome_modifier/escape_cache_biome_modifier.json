@@ -1,0 +1,6 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "the_deep_forest:the_deep_forest",
+  "features": "the_deep_forest:escape_cache",
+  "step": "surface_structures"
+}

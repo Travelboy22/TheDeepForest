@@ -1,5 +1,6 @@
 {
   "ultrawarm": false,
+  "fixed_time": 18000,
   "natural": true,
   "coordinate_scale": 64.0,
   "has_skylight": true,

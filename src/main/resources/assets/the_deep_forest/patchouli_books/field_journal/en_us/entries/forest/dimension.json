@@ -6,7 +6,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "The Deep Forest is one endless, calm woodland of low hills, shallow streams and tall dark trees.$(br2)Nothing spawns here at all: no monsters and no animals. It is a safe place to explore and build."
+      "text": "The Deep Forest is one endless, calm woodland of low hills, shallow streams, tall dark trees and low deepwood bushes. It is always midnight here, with the moon hanging straight overhead.$(br2)Nothing spawns here at all: no monsters and no animals, even in the dark. It is a safe place to explore and build."
     }
   ],
   "advancement": "the_deep_forest:guide/enter"
