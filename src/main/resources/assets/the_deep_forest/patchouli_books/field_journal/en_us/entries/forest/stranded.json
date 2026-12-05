@@ -6,7 +6,7 @@
   "pages": [
     {
       "type": "patchouli:text",
-      "text": "Lost your way home? Look for a warm light between the trees. Small deepwood shelters with a hanging lantern are scattered through the forest.$(br2)Each one holds a chest with six $(item)Compressed Xylem$() and two $(item)Obsidian$(), everything a portal needs, plus a few supplies and a crafting table."
+      "text": "Lost your way home? Look for a warm light between the trees. Small camps are hidden in the forest, each lit by a lantern: a cabin, a tent, a campfire, a hollow log and more. They are rare, so expect to walk a hundred blocks or two to find one.$(br2)Each one holds a chest with six $(item)Compressed Xylem$() and two $(item)Obsidian$(), everything a portal needs, plus a few supplies and a crafting table."
     },
     {
       "type": "patchouli:text",

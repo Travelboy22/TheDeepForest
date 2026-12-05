@@ -2,15 +2,10 @@
   "feature": "the_deep_forest:escape_cache",
   "placement": [
     {
-      "type": "minecraft:rarity_filter",
-      "chance": 16
+      "type": "the_deep_forest:escape_cache_grid"
     },
     {
       "type": "minecraft:in_square"
-    },
-    {
-      "type": "minecraft:heightmap",
-      "heightmap": "MOTION_BLOCKING_NO_LEAVES"
     },
     {
       "type": "minecraft:biome"
