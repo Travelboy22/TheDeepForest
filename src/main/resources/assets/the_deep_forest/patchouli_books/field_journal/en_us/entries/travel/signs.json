@@ -15,6 +15,10 @@
     {
       "type": "patchouli:text",
       "text": "Right-click the sign to name the portal, choose whether it leads to the Overworld or the Nether, or link it to one particular portal on the other side.$(br2)Links only work one way, and anyone can use a Portal Sign."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "The link list shows portals near the spot this portal leads to: by default within 16 blocks of the Deep Forest, which is 1024 blocks in the Overworld and 128 in the Nether.$(br2)Operators and players in creative mode get a wider admin list."
     }
   ],
   "advancement": "the_deep_forest:guide/enter"
