@@ -34,6 +34,7 @@ public class PortalSignScreen extends Screen {
 	private EditBox nameBox;
 	private String pendingName = null; // keeps typed text across refreshes
 	private LinearLayout layout;
+	private boolean compact = false; // tight spacing and no help paragraphs, for short windows
 
 	public PortalSignScreen(OpenSign data) {
 		super(Component.literal("Portal Sign"));
@@ -63,14 +64,24 @@ public class PortalSignScreen extends Screen {
 
 	@Override
 	protected void init() {
-		layout = LinearLayout.vertical().spacing(6);
+		// The full page can be taller than a small window (854x480 at GUI scale 2 is 240 high): measure it first
+		// and fall back to the compact page, so the title and Done never end up off screen.
+		buildLayout(false);
+		if (layout.getHeight() > this.height - 8)
+			buildLayout(true);
+		layout.visitWidgets(this::addRenderableWidget);
+		repositionElements();
+	}
+
+	private void buildLayout(boolean compact) {
+		this.compact = compact;
+		layout = LinearLayout.vertical().spacing(compact ? 3 : 6);
 		layout.defaultCellSetting().alignHorizontallyCenter();
 		if (linkPage)
 			buildLinkPage();
 		else
 			buildMainPage();
-		layout.visitWidgets(this::addRenderableWidget);
-		repositionElements();
+		layout.arrangeElements();
 	}
 
 	@Override
@@ -111,8 +122,8 @@ public class PortalSignScreen extends Screen {
 			} else {
 				String where = data.toNether() ? "Nether" : "Overworld";
 				layout.addChild(Button.builder(Component.literal("Leads to: " + where), b -> send(PortalSignNetwork.ACTION_TOGGLE, "", "", BlockPos.ZERO)).width(244).build());
-				layout.addChild(help("Tip: travel through once to the Overworld and once to the Nether. With partners in both, "
-						+ "this portal's sign side will lead to the Overworld and its back side to the Nether."));
+				addHelp("Tip: travel through once to the Overworld and once to the Nether. With partners in both, "
+						+ "this portal's sign side will lead to the Overworld and its back side to the Nether.");
 			}
 		}
 		if (!data.partnersText().isEmpty())
@@ -130,9 +141,9 @@ public class PortalSignScreen extends Screen {
 
 		// --- linking: everyone gets the nearby list; creative/operators also get the wider admin override list
 		int count = data.candidates().size();
-		layout.addChild(help("Linking: normally a portal takes you to the nearest portal on the other side. "
+		addHelp("Linking: normally a portal takes you to the nearest portal on the other side. "
 				+ "Pick a specific portal in the other dimension to always go there instead (one-way). "
-				+ count + " portal" + (count == 1 ? "" : "s") + " nearby to choose from."));
+				+ count + " portal" + (count == 1 ? "" : "s") + " nearby to choose from.");
 		LinearLayout linkRow = layout.addChild(LinearLayout.horizontal().spacing(4));
 		linkRow.addChild(Button.builder(Component.literal("Link to a nearby portal..."), b -> openList(false)).width(linked ? 160 : 244).build());
 		if (linked)
@@ -212,7 +223,7 @@ public class PortalSignScreen extends Screen {
 					: "Deep Forest portals show up here once they've been lit (or traveled through) and are within about " + range
 							+ " blocks of where this portal leads in the Deep Forest."));
 		} else {
-			layout.addChild(help("Click a portal to make it this portal's travel partner in that dimension (replaces the current one)."));
+			addHelp("Click a portal to make it this portal's travel partner in that dimension (replaces the current one).");
 			// scrolling list: as many rows as fit on screen, scroll with the mouse wheel or the arrow buttons
 			int visible = visibleRows();
 			listSize = list.size();
@@ -238,7 +249,7 @@ public class PortalSignScreen extends Screen {
 				Button down = bar.addChild(Button.builder(Component.literal("▼"), b -> scrollBy(1)).width(20).build());
 				up.active = scroll > 0;
 				down.active = scroll < list.size() - visible;
-				layout.addChild(new StringWidget(Component.literal("Showing " + (scroll + 1) + "–" + Math.min(list.size(), scroll + visible) + " of " + list.size() + "  (scroll for more)").withStyle(ChatFormatting.DARK_GRAY), this.font));
+				layout.addChild(new StringWidget(Component.literal("Showing " + (scroll + 1) + " to " + Math.min(list.size(), scroll + visible) + " of " + list.size() + "  (scroll for more)").withStyle(ChatFormatting.DARK_GRAY), this.font));
 			}
 		}
 		layout.addChild(Button.builder(Component.literal("Back"), b -> {
@@ -273,6 +284,12 @@ public class PortalSignScreen extends Screen {
 		<T extends LayoutElement> T addChild(T child) {
 			return vertical ? addChild(child, next++, 0) : addChild(child, 0, next++);
 		}
+	}
+
+	/** Adds a help paragraph, except on the compact page. */
+	private void addHelp(String text) {
+		if (!compact)
+			layout.addChild(help(text));
 	}
 
 	/** Wrapped grey help text. */
