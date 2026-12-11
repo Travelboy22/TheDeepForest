@@ -1,3 +1,12 @@
+# The Deep Forest 1.0.2 for 1.21.1 and 1.20.1
+
+A small fix for the Portal Sign screen.
+
+## Fixes
+
+- The Portal Sign screen no longer runs off the top and bottom of small windows. In the default 854 x 480 window (GUI scale 2) a Deep Forest portal's sign showed its title cut off and the Done button below the edge of the screen. The screen now measures itself first: when the full page doesn't fit, it uses a compact version with tighter spacing and without the help paragraphs, so the title and Done always stay visible. Larger windows look the same as before.
+- The link list's footer now reads "Showing 1 to 5 of 9" instead of using a dash.
+
 # The Deep Forest 1.0.1 for 1.21.1 and 1.20.1
 
 These are the first releases of The Deep Forest for Minecraft 1.21.1 (NeoForge) and 1.20.1 (Forge). They are ports of the 26.1.2 version (1.0.0) with everything it has: the dimension, the corrupting portal, Portal Signs with naming, linking and two-sided portals, Deepwood and Black Tulips. They also add new features that the 26.1.2 version does not have yet: endless night, deepwood bushes, a stone bottom layer, escape camps and the guide book.
